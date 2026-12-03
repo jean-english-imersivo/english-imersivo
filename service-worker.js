@@ -4,7 +4,7 @@
    NUNCA cacheia chamadas de API (Gemini/Groq/Mistral) — sempre rede.
    ============================================================ */
 
-const CACHE_NAME = 'english-imersivo-v21';
+const CACHE_NAME = 'english-imersivo-v22';
 const SHELL = [
   './',
   './codigo_principal.html',
