@@ -1314,7 +1314,7 @@
         <button class="btn-danger" id="btnResetQuotas">Reset quota state (test)</button>
       </div>
 
-      <div class="info-line">English Imersivo v1.10.1 — Jean Edition</div>
+      <div class="info-line">English Imersivo v1.10.2 — Jean Edition</div>
     </div>
   </section>
 </main>
@@ -4871,6 +4871,47 @@ function getDuplicateCustomSet() {
     else seen.add(k);
   }
   return dups;
+}
+
+// v1.10.2: limpeza das repetidas que o Jean JÁ tinha (antes do app bloquear a duplicação).
+// Regra: a palavra do app sempre fica; entre palavras do Jean, fica a primeira (ordem dos temas).
+// Só apaga a do JEAN, e só se a palavra em inglês for igual (sem acento/maiúscula).
+// Palavra do app que o Jean escondeu NÃO conta como "existente" — a dele fica.
+// O que foi apagado vai pro registro 'ei_dups_removed' (últimos 50), pra dar pra conferir/recuperar.
+// Devolve a lista do que foi removido ([] se nada).
+function removeDuplicateCustomWords() {
+  try {
+    const all = JSON.parse(localStorage.getItem('ei_custom_words') || '{}');
+    const seen = new Set();
+    for (const theme of getNativeThemes()) {
+      for (const w of (VOCABULARY_DATA[theme] || [])) {
+        if (!isWordHidden(theme, w.word)) seen.add(foldText(w.word));
+      }
+    }
+    const removed = [];
+    const ordem = [...getAllThemes(), ...Object.keys(all).filter(t => !getAllThemes().includes(t))];
+    for (const theme of ordem) {
+      if (!Array.isArray(all[theme])) continue;
+      const mantidas = [];
+      for (const w of all[theme]) {
+        const k = foldText(w && w.word);
+        if (!k) { mantidas.push(w); continue; }
+        if (seen.has(k)) removed.push({ theme, entry: w });
+        else { seen.add(k); mantidas.push(w); }
+      }
+      all[theme] = mantidas;
+    }
+    if (!removed.length) return [];
+    localStorage.setItem('ei_custom_words', JSON.stringify(all));
+    const log = JSON.parse(localStorage.getItem('ei_dups_removed') || '[]');
+    const dia = new Date().toISOString().slice(0, 10);
+    for (const r of removed) log.push({ word: r.entry.word, theme: r.theme, removedAt: dia, entry: r.entry });
+    localStorage.setItem('ei_dups_removed', JSON.stringify(log.slice(-50)));
+    return removed.map(r => ({ word: r.entry.word, theme: r.theme }));
+  } catch (err) {
+    console.log('removeDuplicateCustomWords falhou (nada foi apagado):', err && err.message);
+    return [];
+  }
 }
 
 // Pesquisa por nome em inglês, por TRADUÇÃO em português OU por descrição
@@ -8514,6 +8555,14 @@ function init() {
   state.mistakeLog = loadMistakeLog();
   state.mistakeScanned = loadMistakeScanned();
   state.focusDismissed = loadFocusDismissed();
+
+  // v1.10.2: apaga as palavras do Jean que repetem outra que já existe (o 2º "neighbor").
+  // Roda ANTES de completar as traduções, pra não gastar IA com palavra que vai sumir.
+  const repetidasRemovidas = removeDuplicateCustomWords();
+  if (repetidasRemovidas.length) {
+    const nomes = [...new Set(repetidasRemovidas.map(r => r.word))];
+    setTimeout(() => toast(`${repetidasRemovidas.length} repeated word${repetidasRemovidas.length > 1 ? 's' : ''} removed: ${nomes.slice(0, 4).join(', ')}${nomes.length > 4 ? '…' : ''}`, 4500), 900);
+  }
 
   // v1.10: completa a tradução em português das palavras antigas do Jean (1 chamada, 1 vez só)
   setTimeout(backfillVocabPt, 3000);
