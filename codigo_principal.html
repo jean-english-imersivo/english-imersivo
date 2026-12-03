@@ -1308,12 +1308,13 @@
         <button class="btn-danger" id="btnClearChat">Clear chat history</button>
         <button class="btn-danger" id="btnClearAsk">Clear Ask history</button>
         <button class="btn-danger" id="btnClearDoubts">Clear doubts list</button>
+        <button id="btnRestoreHiddenWords" style="width:100%;background:rgba(139,92,246,0.2);border:1px solid rgba(139,92,246,0.4);color:#a78bfa;padding:8px 14px;border-radius:10px;font-size:13px;cursor:pointer;margin-bottom:8px;">↩️ Restore hidden words (0)</button>
         <button class="btn-danger" id="btnClearVerbs">Clear my verbs</button>
         <button class="btn-danger" id="btnClearPastConvs">Clear long-term memory (past conversations)</button>
         <button class="btn-danger" id="btnResetQuotas">Reset quota state (test)</button>
       </div>
 
-      <div class="info-line">English Imersivo v1.9.3 — Jean Edition</div>
+      <div class="info-line">English Imersivo v1.10 — Jean Edition</div>
     </div>
   </section>
 </main>
@@ -3297,6 +3298,84 @@ const VOCABULARY_DATA = {
   ],
 };
 
+// v1.10: tradução em português das palavras que vêm com o app (todas as traduções comuns).
+// Chave = a palavra em inglês, em minúscula. Serve para PESQUISAR em português
+// ("vizinho" acha neighbor) e para NÃO deixar adicionar de novo uma palavra que já existe.
+const VOCAB_PT = {
+  // Home & House
+  'house': ['casa'], 'door': ['porta'], 'window': ['janela'], 'bed': ['cama'],
+  'kitchen': ['cozinha'], 'bathroom': ['banheiro', 'toalete'], 'sofa': ['sofá'],
+  'chair': ['cadeira'], 'lamp': ['lâmpada', 'luminária', 'abajur'], 'key': ['chave'],
+  'garden': ['jardim'], 'stairs': ['escada', 'escadas'],
+  // Kitchen & Food
+  'bread': ['pão'], 'rice': ['arroz'], 'pasta': ['massa', 'macarrão'],
+  'chicken': ['frango', 'galinha'], 'egg': ['ovo'], 'cheese': ['queijo'],
+  'apple': ['maçã'], 'banana': ['banana'], 'carrot': ['cenoura'],
+  'salt': ['sal'], 'sugar': ['açúcar'], 'fork': ['garfo'],
+  // Drinks
+  'water': ['água'], 'coffee': ['café'], 'tea': ['chá'], 'juice': ['suco'],
+  'milk': ['leite'], 'beer': ['cerveja'], 'wine': ['vinho'],
+  'soda': ['refrigerante'], 'smoothie': ['vitamina', 'smoothie'],
+  // Body & Health
+  'head': ['cabeça'], 'brain': ['cérebro'], 'face': ['rosto', 'cara'],
+  'eyes': ['olhos', 'olho'], 'hand': ['mão'], 'foot': ['pé'], 'heart': ['coração'],
+  'sick': ['doente', 'enjoado'], 'doctor': ['médico', 'médica', 'doutor'],
+  'medicine': ['remédio', 'medicamento', 'medicina'], 'sleep': ['dormir', 'sono'],
+  'tired': ['cansado', 'cansada'],
+  // Sports
+  'soccer': ['futebol'], 'basketball': ['basquete'], 'tennis': ['tênis'],
+  'swim': ['nadar', 'natação'], 'run': ['correr', 'corrida'],
+  'gym': ['academia', 'ginásio'], 'bike': ['bicicleta', 'bike'],
+  'win': ['ganhar', 'vencer', 'vitória'],
+  // People & Family
+  'mother': ['mãe'], 'father': ['pai'], 'brother': ['irmão'], 'sister': ['irmã'],
+  'friend': ['amigo', 'amiga'], 'boss': ['chefe'], 'baby': ['bebê'],
+  'wife': ['esposa', 'mulher'], 'husband': ['marido', 'esposo'],
+  'neighbor': ['vizinho', 'vizinha'],
+  // Animals
+  'dog': ['cachorro', 'cão'], 'cat': ['gato', 'gata'], 'bird': ['pássaro', 'ave'],
+  'horse': ['cavalo'], 'cow': ['vaca'], 'fish': ['peixe'], 'lion': ['leão'],
+  'elephant': ['elefante'], 'monkey': ['macaco'], 'snake': ['cobra'],
+  // Transport
+  'car': ['carro'], 'bus': ['ônibus'], 'train': ['trem'],
+  'airplane': ['avião'], 'bicycle': ['bicicleta'], 'motorcycle': ['moto', 'motocicleta'],
+  'boat': ['barco', 'bote'], 'taxi': ['táxi'],
+  // Places
+  'school': ['escola', 'colégio'], 'hospital': ['hospital'],
+  'store': ['loja', 'armazém'], 'restaurant': ['restaurante'], 'park': ['parque'],
+  'church': ['igreja'], 'library': ['biblioteca'], 'beach': ['praia'],
+  'city': ['cidade'], 'airport': ['aeroporto'],
+  // Clothing
+  'shirt': ['camisa', 'camiseta'], 'pants': ['calça', 'calças'], 'dress': ['vestido'],
+  'shoes': ['sapatos', 'sapato', 'calçados'], 'jacket': ['jaqueta', 'casaco'],
+  'hat': ['chapéu', 'boné'], 'socks': ['meias', 'meia'],
+  'glasses': ['óculos'],
+  // Weather
+  'sun': ['sol'], 'rain': ['chuva', 'chover'], 'cloud': ['nuvem'], 'snow': ['neve'],
+  'wind': ['vento'], 'hot': ['quente', 'calor'], 'cold': ['frio', 'gelado'],
+  'storm': ['tempestade', 'temporal'],
+  // Time & Calendar
+  'morning': ['manhã'], 'afternoon': ['tarde'], 'night': ['noite'], 'today': ['hoje'],
+  'tomorrow': ['amanhã'], 'yesterday': ['ontem'], 'week': ['semana'],
+  'weekend': ['fim de semana', 'final de semana'], 'month': ['mês'], 'year': ['ano'],
+  // Work & Office
+  'job': ['trabalho', 'emprego'], 'meeting': ['reunião', 'encontro'],
+  'email': ['e-mail', 'email'], 'computer': ['computador'],
+  'phone': ['telefone', 'celular'], 'money': ['dinheiro'],
+  'deadline': ['prazo', 'data limite'], 'coworker': ['colega de trabalho'],
+  // School & Study
+  'book': ['livro'], 'pen': ['caneta'], 'pencil': ['lápis'],
+  'teacher': ['professor', 'professora'], 'student': ['aluno', 'aluna', 'estudante'],
+  'test': ['prova', 'teste'], 'homework': ['lição de casa', 'dever de casa'],
+  'notebook': ['caderno'],
+};
+
+// v1.10: compara texto sem se importar com maiúscula nem acento ("Açúcar" = "acucar").
+// Usada na pesquisa, na checagem de palavra repetida e na pesquisa de verbos por tradução.
+function foldText(t) {
+  return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+}
+
 // ===== VERBS DATA (aba Verbs) =====
 // Cada verbo guarda so as partes principais: s (3a pessoa do presente),
 // past (passado simples), pp (particípio passado), ing (gerúndio).
@@ -4598,14 +4677,88 @@ function getCustomWords(category) {
   } catch { return []; }
 }
 
+// v1.10: só texto, sem repetição (sem acento/maiúscula), curto, no máximo 8 traduções.
+// A IA preenche, o CÓDIGO limpa — nunca se guarda o que a IA mandou sem conferir.
+function cleanPtList(arr) {
+  const out = [];
+  const seen = new Set();
+  if (!Array.isArray(arr)) return out;
+  for (const x of arr) {
+    if (typeof x !== 'string') continue;
+    const t = x.trim().replace(/\s+/g, ' ');
+    const k = foldText(t);
+    if (!k || t.length > 40 || seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+    if (out.length >= 8) break;
+  }
+  return out;
+}
+
+// Palavras do app que o Jean escondeu: localStorage 'ei_hidden_words' = ["Tema|palavra", ...]
+function getHiddenWords() {
+  try {
+    const a = JSON.parse(localStorage.getItem('ei_hidden_words') || '[]');
+    return Array.isArray(a) ? a : [];
+  } catch { return []; }
+}
+function hiddenKey(theme, word) { return theme + '|' + foldText(word); }
+function isWordHidden(theme, word) { return getHiddenWords().includes(hiddenKey(theme, word)); }
+function hideNativeWord(theme, word) {
+  try {
+    const a = getHiddenWords();
+    const k = hiddenKey(theme, word);
+    if (!a.includes(k)) a.push(k);
+    localStorage.setItem('ei_hidden_words', JSON.stringify(a));
+    return true;
+  } catch { return false; }
+}
+function unhideNativeWord(theme, word) {
+  try {
+    const k = hiddenKey(theme, word);
+    localStorage.setItem('ei_hidden_words', JSON.stringify(getHiddenWords().filter(x => x !== k)));
+    return true;
+  } catch { return false; }
+}
+function restoreHiddenWords() {
+  try { localStorage.removeItem('ei_hidden_words'); return true; } catch { return false; }
+}
+function refreshRestoreHiddenBtn() {
+  const b = document.getElementById('btnRestoreHiddenWords');
+  if (b) b.textContent = `↩️ Restore hidden words (${getHiddenWords().length})`;
+}
+
+// A palavra (em inglês) já existe? Procura em TODOS os temas, nas do app e nas do Jean.
+// Devolve { w, hidden } ou null. Palavra do app escondida conta como "existe, mas escondida".
+function findExistingWord(term) {
+  const q = foldText(term);
+  if (!q) return null;
+  const vis = getAllVocabWords().find(w => foldText(w.word) === q);
+  if (vis) return { w: vis, hidden: false };
+  for (const theme of getNativeThemes()) {
+    for (const nw of (VOCABULARY_DATA[theme] || [])) {
+      if (foldText(nw.word) === q && isWordHidden(theme, nw.word)) {
+        return { w: { ...nw, theme, pt: VOCAB_PT[nw.word.toLowerCase()] || [] }, hidden: true };
+      }
+    }
+  }
+  return null;
+}
+
 function saveCustomWord(category, entry) {
   try {
     const all = JSON.parse(localStorage.getItem('ei_custom_words') || '{}');
     if (!all[category]) all[category] = [];
-    // Evita duplicata pelo campo "word" (case-insensitive)
-    const w = (entry.word || '').toLowerCase();
-    if (all[category].some(x => (x.word || '').toLowerCase() === w)) return false;
-    all[category].push({ ...entry, custom: true, addedAt: new Date().toISOString().slice(0, 10) });
+    // v1.10: não aceita a palavra se ela já existe em QUALQUER tema (app ou Jean).
+    // Antes só olhava as palavras do Jean no mesmo tema — por isso entrou um 2º "neighbor".
+    const found = findExistingWord(entry.word || '');
+    if (found && !found.hidden) return false;
+    all[category].push({
+      ...entry,
+      pt: cleanPtList(entry.pt),
+      custom: true,
+      addedAt: new Date().toISOString().slice(0, 10),
+    });
     localStorage.setItem('ei_custom_words', JSON.stringify(all));
     return true;
   } catch { return false; }
@@ -4652,7 +4805,7 @@ function saveCustomTheme(name, emoji) {
   const clean = (name || '').trim();
   if (!clean) return { ok: false, msg: 'Type a theme name first' };
   if (clean.length > 40) return { ok: false, msg: 'Theme name too long' };
-  const exists = getAllThemes().some(t => t.toLowerCase() === clean.toLowerCase());
+  const exists = getAllThemes().some(t => foldText(t) === foldText(clean));
   if (exists) return { ok: false, msg: `Theme "${clean}" already exists` };
   try {
     const arr = getCustomThemes();
@@ -4674,35 +4827,69 @@ function deleteCustomTheme(name) {
   } catch { return false; }
 }
 
-function countWordsInTheme(name) {
-  return (VOCABULARY_DATA[name] || []).length + getCustomWords(name).length;
+// Palavras do app de um tema (sem as que o Jean escondeu), já com a tradução em português
+function getNativeWordsOf(theme) {
+  return (VOCABULARY_DATA[theme] || [])
+    .filter(w => !isWordHidden(theme, w.word))
+    .map(w => ({ ...w, pt: VOCAB_PT[w.word.toLowerCase()] || [] }));
 }
 
-// Todas as palavras de todos os temas, com a etiqueta do tema — base da pesquisa
+// Todas as palavras de um tema que aparecem na tela (app + Jean), cada uma com o tema
+function getVisibleWordsOf(theme) {
+  return [
+    ...getNativeWordsOf(theme).map(w => ({ ...w, theme })),
+    ...getCustomWords(theme).map(w => ({ ...w, theme })),
+  ];
+}
+
+function countWordsInTheme(name) {
+  return getVisibleWordsOf(name).length;
+}
+
+// Todas as palavras de todos os temas, com a etiqueta do tema — base da pesquisa.
+// As do app que o Jean escondeu NÃO entram.
 function getAllVocabWords() {
   const out = [];
-  for (const theme of getAllThemes()) {
-    for (const w of (VOCABULARY_DATA[theme] || [])) out.push({ ...w, theme });
-    for (const w of getCustomWords(theme)) out.push({ ...w, theme });
-  }
+  for (const theme of getAllThemes()) out.push(...getVisibleWordsOf(theme));
   return out;
 }
 
-// Pesquisa por nome OU descrição (também olha exemplo e nome do tema).
-// Ordena: começa com o termo > nome contém > resto.
+// v1.10: palavra do Jean que repete outra que já existe (as do app valem primeiro).
+// Serve para o selo "duplicate" — nada é apagado sozinho.
+function getDuplicateCustomSet() {
+  const seen = new Set();
+  const dups = new Set();
+  const all = getAllVocabWords();
+  for (const w of all) if (!w.custom) seen.add(foldText(w.word));
+  for (const w of all) {
+    if (!w.custom) continue;
+    const k = foldText(w.word);
+    if (seen.has(k)) dups.add(w.theme + '|' + k);
+    else seen.add(k);
+  }
+  return dups;
+}
+
+// Pesquisa por nome em inglês, por TRADUÇÃO em português OU por descrição
+// (também olha exemplo e nome do tema). Sem diferença de maiúscula nem acento.
+// Ordena: igual > começa com > contém > descrição > exemplo > tema.
 function searchVocabWords(term) {
-  const q = (term || '').trim().toLowerCase();
+  const q = foldText(term);
   if (q.length < 2) return [];
   const hits = [];
   for (const w of getAllVocabWords()) {
-    const word = (w.word || '').toLowerCase();
-    const def = (w.definition || '').toLowerCase();
-    const ex = (w.example || '').toLowerCase();
-    const th = (w.theme || '').toLowerCase();
+    const word = foldText(w.word);
+    const pts = (w.pt || []).map(foldText);
+    const def = foldText(w.definition);
+    const ex = foldText(w.example);
+    const th = foldText(w.theme);
     let score = -1;
     if (word === q) score = 0;
+    else if (pts.includes(q)) score = 0.2;
     else if (word.startsWith(q)) score = 1;
+    else if (pts.some(p => p.startsWith(q))) score = 1.2;
     else if (word.includes(q)) score = 2;
+    else if (pts.some(p => p.includes(q))) score = 2.2;
     else if (def.includes(q)) score = 3;
     else if (ex.includes(q)) score = 4;
     else if (th.includes(q)) score = 5;
@@ -4798,10 +4985,62 @@ function renderThemesList(el, topic, container) {
 
 // A palavra pesquisada já existe exatamente como está no vocabulário?
 // (só a igualdade conta — "these" achar "pants" pelo exemplo NÃO é ter a palavra)
+// v1.10: vale a palavra em inglês OU qualquer tradução em português ("vizinho" = neighbor).
 function vocabHasExactWord(term) {
-  const q = (term || '').trim().toLowerCase();
+  const q = foldText(term);
   if (!q) return false;
-  return getAllVocabWords().some(w => (w.word || '').trim().toLowerCase() === q);
+  return getAllVocabWords().some(w => foldText(w.word) === q || (w.pt || []).some(p => foldText(p) === q));
+}
+
+// v1.10: apagar QUALQUER palavra. Do Jean = apaga de verdade. Do app = esconde
+// (volta em Settings → "Restore hidden words").
+function removeVocabWord(w, onChange) {
+  const theme = w.theme;
+  if (w.custom) {
+    if (!confirm(`Remover "${w.word}" do tema "${theme}"?`)) return false;
+    deleteCustomWord(theme, w.word);
+    toast('Word removed');
+  } else {
+    if (!confirm(`Remover "${w.word}"?\nEla vem com o app — dá pra trazer de volta em Settings → Restore hidden words.`)) return false;
+    hideNativeWord(theme, w.word);
+    refreshRestoreHiddenBtn();
+    toast('Word hidden — restore it in Settings');
+  }
+  if (onChange) onChange();
+  return true;
+}
+
+// Cartão de palavra — o mesmo na pesquisa e na grade do tema. Tem a lixeira 🗑️ no canto.
+function buildVocabCard(w, opts) {
+  const dup = !!(w.custom && getDuplicateCustomSet().has(w.theme + '|' + foldText(w.word)));
+  const card = document.createElement('div');
+  card.className = 'vocab-card';
+  card.dataset.word = w.word;
+  card.style.cssText = 'position:relative; background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer;' +
+    (w.custom ? ' border-color: rgba(139,92,246,0.4);' : '') + (dup ? ' border-color: rgba(251,191,36,0.7);' : '');
+  const ptLine = (w.pt && w.pt.length)
+    ? `<div class="vocab-pt" style="font-size:12px; color:#c4b5fd; margin-bottom:3px;">${escapeHtml(w.pt.slice(0, 3).join(' · '))}</div>` : '';
+  const tag = dup
+    ? '<div class="vocab-dup" style="font-size:10px; color:#fbbf24; margin-top:4px;">⚠️ duplicate — tap 🗑️ to remove</div>'
+    : (opts.showTheme
+        ? `<div style="font-size:9.5px; color:#a78bfa; margin-top:6px; opacity:0.9;">${escapeHtml(w.theme || '')}</div>`
+        : (w.custom ? '<div style="font-size:9px; color:#a78bfa; margin-top:4px;">✨ Custom</div>' : ''));
+  card.innerHTML = `
+    <div style="font-size:${opts.emojiSize || 44}px; line-height:1; margin-bottom:6px;">${w.emoji || '📌'}</div>
+    <div style="font-size:15px; font-weight:600; margin-bottom:3px;">${escapeHtml(w.word)}</div>
+    ${ptLine}
+    <div style="font-size:11px; opacity:0.7; line-height:1.4;">${escapeHtml(w.definition || '')}</div>
+    ${tag}
+  `;
+  const del = document.createElement('button');
+  del.className = 'vocab-card-del';
+  del.setAttribute('aria-label', 'Remove ' + w.word);
+  del.textContent = '🗑️';
+  del.style.cssText = 'position:absolute; top:2px; right:2px; width:34px; height:34px; background:transparent; border:none; font-size:15px; opacity:0.75; cursor:pointer; padding:0;';
+  del.onclick = (ev) => { ev.stopPropagation(); removeVocabWord(w, opts.onChange); };
+  card.appendChild(del);
+  card.onclick = () => showWordDetail(w, { onChange: opts.onChange });
+  return card;
 }
 
 // O botão "Add with Ms. Mary" tem que existir SEMPRE que a palavra exata não
@@ -4851,17 +5090,10 @@ function renderVocabSearchResults(el, term, topic, container) {
   const grid = document.createElement('div');
   grid.style.cssText = 'display:grid; grid-template-columns: repeat(2, 1fr); gap:10px;';
   for (const w of found) {
-    const card = document.createElement('div');
-    card.className = 'vocab-card';
-    card.style.cssText = 'background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer;' + (w.custom ? ' border-color: rgba(139,92,246,0.4);' : '');
-    card.innerHTML = `
-      <div style="font-size:40px; line-height:1; margin-bottom:6px;">${w.emoji || '📌'}</div>
-      <div style="font-size:15px; font-weight:600; margin-bottom:4px;">${escapeHtml(w.word)}</div>
-      <div style="font-size:11px; opacity:0.7; line-height:1.4;">${escapeHtml(w.definition || '')}</div>
-      <div style="font-size:9.5px; color:#a78bfa; margin-top:6px; opacity:0.9;">${escapeHtml(w.theme || '')}</div>
-    `;
-    card.onclick = () => showWordDetail(w, { onChange: () => renderVocabThemesScreen(topic, container) });
-    grid.appendChild(card);
+    grid.appendChild(buildVocabCard(w, {
+      showTheme: true, emojiSize: 40,
+      onChange: () => renderVocabThemesScreen(topic, container),
+    }));
   }
   el.appendChild(grid);
 
@@ -4905,9 +5137,7 @@ function openVocabularyCategory(topic, category) {
 
 function renderVocabularyGrid(gridEl, category) {
   gridEl.innerHTML = '';
-  const nativeWords = VOCABULARY_DATA[category] || [];
-  const customWords = getCustomWords(category);
-  const allWords = [...nativeWords, ...customWords];
+  const allWords = getVisibleWordsOf(category);
 
   if (allWords.length === 0) {
     gridEl.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:20px; opacity:0.6;">No words yet. Tap "+ Add word" above.</div>';
@@ -4915,19 +5145,10 @@ function renderVocabularyGrid(gridEl, category) {
   }
 
   for (const w of allWords) {
-    const card = document.createElement('div');
-    card.className = 'vocab-card';
-    card.style.cssText = 'background: rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:12px; display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer;' + (w.custom ? ' border-color: rgba(139,92,246,0.4);' : '');
-    card.innerHTML = `
-      <div style="font-size:44px; line-height:1; margin-bottom:6px;">${w.emoji || '📌'}</div>
-      <div style="font-size:15px; font-weight:600; margin-bottom:4px;">${escapeHtml(w.word)}</div>
-      <div style="font-size:11px; opacity:0.7; line-height:1.4;">${escapeHtml(w.definition || '')}</div>
-      ${w.custom ? '<div style="font-size:9px; color:#a78bfa; margin-top:4px;">✨ Custom</div>' : ''}
-    `;
-    card.onclick = () => showWordDetail({ ...w, theme: w.theme || category }, {
+    gridEl.appendChild(buildVocabCard(w, {
+      showTheme: false, emojiSize: 44,
       onChange: () => renderVocabularyGrid(gridEl, category),
-    });
-    gridEl.appendChild(card);
+    }));
   }
 }
 
@@ -4938,6 +5159,7 @@ function showWordDetail(word, opts = {}) {
     <div class="overlay-card" style="max-width:380px; text-align:center;">
       <div style="font-size:80px; line-height:1; margin-bottom:8px;">${word.emoji || '📌'}</div>
       <h2 style="font-size:24px;">${escapeHtml(word.word)}</h2>
+      ${(word.pt && word.pt.length) ? `<div id="wordPt" style="font-size:14px; color:#c4b5fd; margin-bottom:4px;">${escapeHtml(word.pt.join(' · '))}</div>` : ''}
       ${word.theme ? `<div style="font-size:11px; color:#a78bfa; margin-bottom:6px;">${escapeHtml(word.theme)}</div>` : ''}
       <p style="font-size:14px; opacity:0.85;">${escapeHtml(word.definition || '')}</p>
       ${word.example ? `<div style="background:rgba(255,255,255,0.05); padding:10px 12px; border-radius:10px; margin-top:12px; font-size:13px; font-style:italic; text-align:left;">💬 ${escapeHtml(word.example)}</div>` : ''}
@@ -4945,7 +5167,7 @@ function showWordDetail(word, opts = {}) {
         <button id="wordHearBtn" style="flex:1; background:rgba(139,92,246,0.2); border:1px solid rgba(139,92,246,0.4); color:#a78bfa; padding:10px; border-radius:10px; font-size:13px; font-family:inherit; cursor:pointer;">🔊 Hear</button>
         <button id="wordCloseBtn" style="flex:1; background:rgba(255,255,255,0.1); border:none; color:#fff; padding:10px; border-radius:10px; font-size:13px; font-family:inherit; cursor:pointer;">Close</button>
       </div>
-      ${word.custom && word.theme ? `<button id="wordDelBtn" style="width:100%; margin-top:8px; background:transparent; border:none; color:rgba(248,113,113,0.85); padding:8px; font-size:12px; font-family:inherit; cursor:pointer;">🗑️ Remove this word</button>` : ''}
+      ${word.theme ? `<button id="${word.custom ? 'wordDelBtn' : 'wordHideBtn'}" style="width:100%; margin-top:8px; background:transparent; border:none; color:rgba(248,113,113,0.85); padding:8px; font-size:12px; font-family:inherit; cursor:pointer;">🗑️ Remove this word</button>` : ''}
     </div>
   `;
   document.body.appendChild(ov);
@@ -4953,14 +5175,11 @@ function showWordDetail(word, opts = {}) {
     speakText(`${word.word}. ${word.definition}. Example: ${word.example || ''}`);
   };
   document.getElementById('wordCloseBtn').onclick = () => ov.remove();
-  const delBtn = document.getElementById('wordDelBtn');
+  const delBtn = document.getElementById('wordDelBtn') || document.getElementById('wordHideBtn');
   if (delBtn) {
     delBtn.onclick = () => {
-      if (!confirm(`Remover "${word.word}" do tema "${word.theme}"?`)) return;
-      deleteCustomWord(word.theme, word.word);
-      ov.remove();
-      toast('Word removed');
-      if (opts.onChange) opts.onChange();
+      // dentro do removeVocabWord: palavra do Jean = apaga; palavra do app = esconde
+      if (removeVocabWord(word, opts.onChange)) ov.remove();
     };
   }
 }
@@ -5046,13 +5265,13 @@ function openAddWordModal(category, onSuccess, prefill = '') {
         return;
       }
     }
-    const ok = saveCustomWord(theme, suggestion);
+    const ok = saveCustomWord(theme, suggestion); // já limpa o pt e recusa palavra que existe em qualquer tema
     if (ok) {
       toast(`"${suggestion.word}" added to ${theme}! ✨`);
       ov.remove();
       if (onSuccess) onSuccess(theme);
     } else {
-      toast(`"${suggestion.word}" is already in ${theme}.`);
+      toast(`"${suggestion.word}" is already in your vocabulary.`);
     }
   };
 
@@ -5068,6 +5287,42 @@ function openAddWordModal(category, onSuccess, prefill = '') {
     try {
       const suggestion = await lookupWordViaAI(raw, category);
       if (!suggestion) throw new Error('Could not understand');
+
+      // v1.10: a palavra (em inglês) já existe em algum tema? Então NÃO oferece salvar:
+      // mostra "já está no seu vocabulário" + botão pra abrir (ou trazer de volta, se escondida).
+      const dupFound = findExistingWord(suggestion.word);
+      if (dupFound) {
+        const dw = dupFound.w;
+        const ptTxt = (dw.pt && dw.pt.length) ? ` = ${escapeHtml(dw.pt.slice(0, 3).join(' · '))}` : '';
+        preview.style.display = 'block';
+        btnRow.style.display = 'none';
+        preview.innerHTML = `
+          <div id="addWordAlready" style="background:rgba(251,191,36,0.12); border:1px solid rgba(251,191,36,0.35); border-radius:12px; padding:14px; text-align:center;">
+            <div style="font-size:50px; line-height:1;">${dw.emoji || '📌'}</div>
+            <div style="font-size:18px; font-weight:600; margin:6px 0;">${escapeHtml(dw.word)}${ptTxt}</div>
+            <div style="font-size:12.5px; line-height:1.5; color:#fde68a;">${dupFound.hidden
+              ? `This word is in <b>${escapeHtml(dw.theme)}</b>, but you removed it. Want it back?`
+              : `Already in your vocabulary (<b>${escapeHtml(dw.theme)}</b>) — nothing was added.`}</div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <button id="addWordAlreadyClose" style="flex:1; background:rgba(255,255,255,0.1); border:none; color:#fff; padding:9px; border-radius:8px; font-size:13px; font-family:inherit; cursor:pointer;">Close</button>
+            <button id="addWordAlreadyOpen" style="flex:2; background:linear-gradient(135deg,#6366f1,#8b5cf6); border:none; color:#fff; padding:9px; border-radius:8px; font-size:13px; font-weight:500; font-family:inherit; cursor:pointer;">${dupFound.hidden ? '↩️ Bring it back' : '📖 Open'}</button>
+          </div>`;
+        document.getElementById('addWordAlreadyClose').onclick = () => ov.remove();
+        document.getElementById('addWordAlreadyOpen').onclick = () => {
+          if (dupFound.hidden) {
+            unhideNativeWord(dw.theme, dw.word);
+            refreshRestoreHiddenBtn();
+            toast(`"${dw.word}" is back in ${dw.theme} ✨`);
+            ov.remove();
+            if (onSuccess) onSuccess(dw.theme);
+          } else {
+            ov.remove();
+            showWordDetail(dw, { onChange: () => { if (onSuccess) onSuccess(dw.theme); } });
+          }
+        };
+        return;
+      }
 
       const themes = getAllThemes();
       const best = themes.find(t => t.toLowerCase() === String(suggestion.bestTheme || '').toLowerCase()) || null;
@@ -5102,6 +5357,7 @@ function openAddWordModal(category, onSuccess, prefill = '') {
         <div style="background:rgba(139,92,246,0.1); border:1px solid rgba(139,92,246,0.3); border-radius:12px; padding:14px; text-align:center;">
           <div style="font-size:60px; line-height:1;">${suggestion.emoji}</div>
           <div style="font-size:20px; font-weight:600; margin:6px 0;">${escapeHtml(suggestion.word)}</div>
+          ${(suggestion.pt && suggestion.pt.length) ? `<div style="font-size:13px; color:#c4b5fd; margin-bottom:4px;">${escapeHtml(suggestion.pt.join(' · '))}</div>` : ''}
           <div style="font-size:13px; opacity:0.85; line-height:1.5;">${escapeHtml(suggestion.definition)}</div>
           ${suggestion.example ? `<div style="font-size:12px; font-style:italic; margin-top:8px; opacity:0.7;">💬 ${escapeHtml(suggestion.example)}</div>` : ''}
         </div>
@@ -5144,6 +5400,7 @@ Return ONLY valid JSON (no markdown, no commentary):
   "emoji": "ONE emoji that visually represents the word",
   "definition": "short simple English definition (max 15 words, no translations)",
   "example": "one natural English example sentence",
+  "pt": ["ALL common Brazilian Portuguese translations of the word, 1 to 6 items, lowercase, Portuguese only"],
   "bestTheme": "the EXACT name of the existing theme that fits best, or empty string if none fits",
   "newTheme": { "name": "short new theme name (2-3 words max)", "emoji": "ONE emoji" }
 }
@@ -5169,6 +5426,7 @@ Rules:
       const { text } = await callLLM(messages, { maxTokens: tokens, temperature: 0.3, json: true });
       const json = parseAIJson(text);
       if (!json.word || !json.emoji || !json.definition) { ultimoErro = new Error('AI_BAD_JSON'); continue; }
+      json.pt = cleanPtList(json.pt); // o código limpa; se vier vazio, a palavra é salva mesmo assim
       return json;
     } catch (err) {
       ultimoErro = err;
@@ -5178,6 +5436,61 @@ Rules:
   }
   console.log('lookupWordViaAI falhou:', ultimoErro);
   throw new Error("Ms. Mary's answer came back incomplete. Tap 🔍 Look up again.");
+}
+
+// v1.10: completa, UMA vez só, a tradução em português das palavras que o Jean já tinha
+// adicionado antes desta versão. 1 chamada à IA (até 40 palavras). A IA preenche, o CÓDIGO
+// confere: só aceita item cuja palavra existe de verdade na lista do Jean. Nunca mostra erro:
+// se falhar (sem rede/cota), não grava a marca e tenta de novo na próxima abertura.
+async function backfillVocabPt() {
+  try {
+    if (localStorage.getItem('ei_vocab_pt_done') === '1') return;
+    const all = JSON.parse(localStorage.getItem('ei_custom_words') || '{}');
+    const missing = [];
+    for (const theme of Object.keys(all)) {
+      for (const w of (all[theme] || [])) {
+        if (w && w.word && !(Array.isArray(w.pt) && w.pt.length)) missing.push(w.word);
+      }
+    }
+    const uniq = [...new Set(missing.map(x => x.trim()).filter(Boolean))].slice(0, 40);
+    if (uniq.length === 0) { localStorage.setItem('ei_vocab_pt_done', '1'); return; }
+    if (!hasAnyKey() || navigator.onLine === false) return;
+    // trava de segurança: uma palavra que a IA nunca traduz não pode gastar cota pra sempre
+    const tries = parseInt(localStorage.getItem('ei_vocab_pt_tries') || '0', 10) || 0;
+    if (tries >= 4) { localStorage.setItem('ei_vocab_pt_done', '1'); return; }
+
+    const messages = [
+      { role: 'system', content: `You translate English words into Brazilian Portuguese for a vocabulary app.
+Return ONLY valid JSON (no markdown): {"items":[{"word":"<the English word exactly as given>","pt":["ALL common Brazilian Portuguese translations, 1 to 6, lowercase"]}]}
+Include every word you were given.` },
+      { role: 'user', content: JSON.stringify(uniq) },
+    ];
+    const { text } = await callLLM(messages, { maxTokens: 1800, temperature: 0.2, json: true });
+    const json = parseAIJson(text);
+    localStorage.setItem('ei_vocab_pt_tries', String(tries + 1)); // a IA respondeu: conta 1 tentativa (erro de rede não conta)
+    const items = Array.isArray(json && json.items) ? json.items : [];
+    const wanted = new Map(uniq.map(w => [foldText(w), w]));
+    const got = new Map();
+    for (const it of items) {
+      if (!it || typeof it.word !== 'string') continue;
+      const k = foldText(it.word);
+      if (!wanted.has(k)) continue;              // palavra que o Jean não tem: ignora
+      const pt = cleanPtList(it.pt);
+      if (pt.length) got.set(k, pt);
+    }
+    // grava de novo lendo o que está salvo agora (o Jean pode ter mexido enquanto a IA pensava)
+    const fresh = JSON.parse(localStorage.getItem('ei_custom_words') || '{}');
+    for (const theme of Object.keys(fresh)) {
+      for (const w of (fresh[theme] || [])) {
+        if (w && w.word && !(Array.isArray(w.pt) && w.pt.length) && got.has(foldText(w.word))) w.pt = got.get(foldText(w.word));
+      }
+    }
+    localStorage.setItem('ei_custom_words', JSON.stringify(fresh));
+    // só marca "feito" se não sobrou nada pendente entre as que foram pedidas
+    if (got.size >= uniq.length) localStorage.setItem('ei_vocab_pt_done', '1');
+  } catch (err) {
+    console.log('backfillVocabPt: tentará de novo na próxima abertura', err && err.message);
+  }
 }
 
 // ===== VERBS TAB =====
@@ -5240,13 +5553,14 @@ function verbHasExactMatch(term) {
 function searchVerbs(term) {
   const q = (term || '').trim().toLowerCase();
   if (!q) return [];
+  const qf = foldText(term); // v1.10: tradução em português sem diferença de acento ("comecar" = "começar")
   const all = getAllVerbs();
   const forms = new Map(findVerbForms(q, all).map(m => [verbKey(m.v), m]));
   const singleWord = !q.includes(' ');
   const hits = [];
   for (const v of all) {
     const disp = verbKey(v);
-    const pts = (v.pt || []).map(p => p.toLowerCase());
+    const pts = (v.pt || []).map(p => foldText(p));
     const fm = forms.get(disp);
     let score = -1;
     if (disp === q) score = 0;
@@ -5255,8 +5569,8 @@ function searchVerbs(term) {
     else if (disp.startsWith(q)) score = 1;
     else if (disp.includes(q)) score = 2;
     else if (singleWord && q.length >= 2 && verbFormEntries(v).some(e => e.text.startsWith(q))) score = 2.5; // "wen" -> go
-    else if (pts.some(p => p === q)) score = 3;
-    else if (pts.some(p => p.includes(q))) score = 4;
+    else if (pts.some(p => p === qf)) score = 3;
+    else if (pts.some(p => p.includes(qf))) score = 4;
     if (score >= 0) hits.push({ v, score });
   }
   hits.sort((a, b) => a.score - b.score || verbKey(a.v).localeCompare(verbKey(b.v)));
@@ -5687,14 +6001,13 @@ function openAddVerbModal(onSuccess, prefill = '') {
 
   // v1.9.3: "🔗 Also means" — tudo que também quer dizer o que ele digitou.
   // Junta o que o Jean JÁ TEM com esse sentido (offline) + o que a IA sugeriu.
-  const foldTxt = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   const buildRelatedBox = (typed, related, mainKey) => {
-    const q = foldTxt(typed);
+    const q = foldText(typed);
     const items = [];
     const seen = new Set(mainKey ? [mainKey] : []);
     // casa a PALAVRA inteira ("encontrar" acha "encontrar (uma pessoa)", mas não "reencontrar")
     const wordRe = q.length >= 3 && /^[a-z ]+$/.test(q) ? new RegExp('(^|[^a-z])' + q + '($|[^a-z])') : null;
-    const have = wordRe ? getAllVerbs().filter(v => (v.pt || []).some(p => wordRe.test(foldTxt(p)))) : [];
+    const have = wordRe ? getAllVerbs().filter(v => (v.pt || []).some(p => wordRe.test(foldText(p)))) : [];
     for (const v of have) {
       if (seen.has(verbKey(v))) continue;
       seen.add(verbKey(v));
@@ -6956,6 +7269,15 @@ function bindSettings() {
     toast('Quota state reset');
   };
   document.getElementById('btnExportHistory').onclick = exportLearningHistory;
+  // v1.10: traz de volta as palavras do app que o Jean escondeu com a lixeira
+  refreshRestoreHiddenBtn();
+  document.getElementById('btnRestoreHiddenWords').onclick = () => {
+    const n = getHiddenWords().length;
+    if (n === 0) { toast('No hidden words to restore.'); return; }
+    restoreHiddenWords();
+    refreshRestoreHiddenBtn();
+    toast(`${n} word${n > 1 ? 's' : ''} restored ✨`);
+  };
   document.getElementById('btnClearPastConvs').onclick = () => {
     const count = state.pastConvs.length;
     if (count === 0) { toast('No past conversations to clear.'); return; }
@@ -8189,6 +8511,9 @@ function init() {
   state.mistakeLog = loadMistakeLog();
   state.mistakeScanned = loadMistakeScanned();
   state.focusDismissed = loadFocusDismissed();
+
+  // v1.10: completa a tradução em português das palavras antigas do Jean (1 chamada, 1 vez só)
+  setTimeout(backfillVocabPt, 3000);
 
   // Limpa prefixos "Mr. Wilson:" / "Ms. Mary:" de mensagens antigas salvas
   let anyChanged = false;
