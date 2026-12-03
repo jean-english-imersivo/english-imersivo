@@ -1314,7 +1314,7 @@
         <button class="btn-danger" id="btnResetQuotas">Reset quota state (test)</button>
       </div>
 
-      <div class="info-line">English Imersivo v1.10 — Jean Edition</div>
+      <div class="info-line">English Imersivo v1.10.1 — Jean Edition</div>
     </div>
   </section>
 </main>
@@ -1350,7 +1350,7 @@ const PROVIDERS = {
     name: 'Gemini',
     keyHelp: 'aistudio.google.com/apikey',
     keyHelpUrl: 'https://aistudio.google.com/apikey',
-    quotaLabel: 'gemini-2.5-flash — ~1500/dia',
+    quotaLabel: 'gemini-3.5-flash-lite — free tier',
   },
   groq: {
     name: 'Groq',
@@ -4103,16 +4103,19 @@ async function callGemini(messages, key, maxTokens, temperature, wantJson) {
     generationConfig: {
       temperature,
       maxOutputTokens: maxTokens,
-      // O gemini-2.5-flash "pensa" antes de responder e esse pensamento GASTA
-      // o mesmo limite de tokens da resposta. Sem isso a resposta chegava
-      // cortada no meio (era a causa do "JSON Parse error" ao adicionar palavra).
-      thinkingConfig: { thinkingBudget: 0 },
+      // O Gemini "pensa" antes de responder e esse pensamento GASTA o mesmo limite
+      // de tokens da resposta. Sem isso a resposta chegava cortada no meio (era a
+      // causa do "JSON Parse error" ao adicionar palavra).
+      // v1.10.1: o gemini-2.5-flash foi DESLIGADO pelo Google em 01/12/2026 (agora o nome
+      // antigo so redireciona). O modelo novo RECUSA o "orcamento zero" antigo (erro 400)
+      // e usa thinkingLevel. 'minimal' = quase sem pensar (testado: 0 tokens de pensamento).
+      thinkingConfig: { thinkingLevel: 'minimal' },
     },
   };
   if (wantJson) body.generationConfig.responseMimeType = 'application/json';
   if (systemMsg) body.systemInstruction = { parts: [{ text: systemMsg.content }] };
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`;
   const r = await fetchComTempoLimite(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
